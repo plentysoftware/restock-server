@@ -26,7 +26,7 @@ body:
     attributes:
       label: Restock server version
       description: In Settings on the web page, next to your user name, or the image tag you run.
-      placeholder: 0.9.5
+      placeholder: 1.1.0
     validations:
       required: true
   - type: dropdown

@@ -4,22 +4,22 @@ Your household's own server for [Restock](https://github.com/plentysoftware/Rest
 
 The server is optional: everything works on a phone with no signal or with the server off.
 
-Works with Restock 0.20.0 to 1.0.3 on the phones. A phone on an older version is asked to update first; it keeps everything it has.
+Works with Restock 0.20.0 to 1.1.0 on the phones. A phone on an older version is asked to update first; it keeps everything it has.
 
 ## Set it up
 
 1. In the app's **Configuration** tab, set **password** to something only you know, then **Save**. It's only used until you choose a passphrase on the web page.
 2. **Start** the app, then **Open web UI** (or go to `http://<your Home Assistant's address>:8787`).
 3. Log in with `admin` and that password, choose a passphrase, then **Set up this server** with your house's name.
-4. Sign in, open **Phones and admins → Add a phone or tablet**, and on each phone: **Join a home server** on Restock's first screen, or **Settings → Household sync → Join your server** on one already set up. Scan the code.
+4. Sign in, open **Phones and admins → Add a phone or tablet**, and on each phone: **Join a home server** on Restock's first screen, or **Settings → Your data → Household sync → Join your server** on one already set up. Scan the code.
 
 The first login with the starting password only works from your home network or Tailscale.
 
 ## The web page
 
-The web page looks after the server; the shopping list, the pantry and the shops are on the phones. It has **Phones and admins** (add, rename, remove, make admin, each phone's backup, and Activity), **Data** (spending, price history, exports, deleting, and how long data is kept) and **Server settings** (Household, Addresses, Sign-in and security, Home Assistant, This browser, Updates and moving).
+The web page looks after the server; the shopping list, the pantry and the shops are on the phones. It has **Phones and admins** (add, rename, remove, make admin, each phone's backup, and Activity), **Shop data** (spending, price history, exports, deleting, and how long data is kept) and **Server settings** (Household, Addresses, Sign-in and security, Home Assistant, This browser, Updates and moving).
 
-An **admin phone** can do the everyday parts too, in Restock: **Settings → Household sync → Restock server → Server admin**. Once there's an admin phone, sensitive changes on the web page also need a yes on it. Whether signing in needs one too is up to you (**Sign-in and security**): off, away from home only, or everywhere.
+An **admin phone** can do the everyday parts too, in Restock: **Settings → Your data → Household sync → Restock server → Server admin**. Once there's an admin phone, sensitive changes on the web page also need a yes on it. Whether signing in needs one too is up to you (**Sign-in and security**): off, away from home only, or everywhere.
 
 ## Updating
 
@@ -60,7 +60,7 @@ Your household, phones and files are kept; every browser is signed out. If phone
 - **trust_proxy**: `cloudflare` behind a Cloudflare Tunnel, `true` behind your own https reverse proxy.
 - **reset_passphrase**: forget the passphrase once, to choose a new one (see Forgot your passphrase?).
 
-The time zone is Home Assistant's own (Settings → System → General) unless you set one in Server settings → Household. Activity, the Data page's months and days, and the nightly tidy-up at about 3 am use it.
+The time zone is Home Assistant's own (Settings → System → General) unless you set one in Server settings → Household. Activity, the Shop data page's months and days, and the nightly tidy-up at about 3 am use it.
 
 ## Backups and privacy
 

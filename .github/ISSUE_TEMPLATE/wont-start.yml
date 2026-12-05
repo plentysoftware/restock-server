@@ -25,7 +25,7 @@ body:
     attributes:
       label: Restock server version
       description: The image tag you run (for example `ghcr.io/plentysoftware/restock-server:0.9.5`), or the Home Assistant app's version.
-      placeholder: 0.9.5
+      placeholder: 1.1.0
     validations:
       required: true
   - type: dropdown

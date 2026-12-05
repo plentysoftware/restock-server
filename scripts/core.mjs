@@ -25,9 +25,11 @@ if (!dir || !isRestock(dir)) {
     console.log('Restock core: using core/restock-core.mjs as it is (no Restock checkout found to build it from).');
     process.exit(0);
   }
-  console.error('The Restock core (core/restock-core.mjs) needs building from a Restock checkout (0.9.4 or newer):');
-  console.error('  git clone --branch v0.9.4 https://github.com/plentysoftware/Restock ../Restock && (cd ../Restock && npm ci)');
-  console.error('  RESTOCK_DIR=../Restock npm test');
+  // The same Restock version as this server (its Dockerfile's RESTOCK_REF).
+  const ref = /^ARG RESTOCK_REF=(\S+)$/m.exec(readFileSync(join(ROOT, 'Dockerfile'), 'utf8'))?.[1] ?? 'main';
+  console.error('The Restock core (core/restock-core.mjs) needs building from a Restock checkout of the same version:');
+  console.error(`  git clone --branch ${ref} https://github.com/plentysoftware/restock ../restock && (cd ../restock && npm ci)`);
+  console.error('  RESTOCK_DIR=../restock npm test');
   process.exit(1);
 }
 if (!existsSync(join(dir, 'node_modules'))) {
