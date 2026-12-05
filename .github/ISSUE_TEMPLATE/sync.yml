@@ -31,7 +31,7 @@ body:
     id: server
     attributes:
       label: Restock server version
-      placeholder: 0.9.5
+      placeholder: 1.1.0
     validations:
       required: true
   - type: textarea

@@ -1295,7 +1295,7 @@ export async function makeV3(R) {
     const was = S.devices[device];
     const taken = () => {
       if (was && (was.status ?? 'active') === 'active' && !R.sameKey(was.pub, pub)) {
-        throw new HttpError(409, 'device-taken', 'That phone is already on this server. Remove it on the Server and phones page first, then add it again.');
+        throw new HttpError(409, 'device-taken', 'That phone is already on this server. Remove it on the Phones and admins page first, then add it again.');
       }
     };
     const activeCount = Object.values(S.devices).filter((d) => (d.status ?? 'active') === 'active').length;

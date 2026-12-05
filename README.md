@@ -2,7 +2,7 @@
 
 Your household's own server for [Restock](https://github.com/plentysoftware/Restock), the local-first price tracker for Australian supermarkets, bottle shops and chemists. Run it at home on a NAS, a home server, an old laptop, a Raspberry Pi or inside Home Assistant. Your phones sync through it at home and away. It runs your shopping list with Home Assistant around the clock and keeps your household's history. Its web page looks after the phones, the data and the server's settings (and **Server admin** on an admin phone does the basics on the go). It can also keep each phone's backup, so a lost phone can be put back.
 
-**Works with Restock 0.20.0 to 1.0.3** on your phones (Android, iPhone and iPad).
+**Works with Restock 0.20.0 to 1.1.0** on your phones (Android, iPhone and iPad).
 
 > **Update every phone to Restock 0.20.0 or newer first.** From server 0.20.3, a phone on an older version is turned away with "Update Restock on this phone to 0.20.0 or newer to keep syncing" (it was 0.14.0). It keeps everything it has and works on its own until it's updated. The server's **Phones and admins** page lists any phone that needs updating.
 
@@ -23,10 +23,10 @@ The pictures on this page use sample data.
 1. [Start it](#1-start-it) (Docker, Compose, Dockge, Portainer, TrueNAS, or [as a Home Assistant app](#as-a-home-assistant-app-no-docker-needed))
 2. [Log in and set up the server](#2-log-in-and-set-up-the-server)
 3. [Add your phones](#3-add-your-phones)
-- [The web page](#the-web-page): Phones and admins, Data, and Server settings
+- [The web page](#the-web-page): Phones and admins, Shop data, and Server settings
 - [A yes on an admin phone](#a-yes-on-an-admin-phone)
 - [Phone backups](#phone-backups): each phone's backup, and putting a lost one back
-- [Data](#data): what's here, exports, [deleting](#deleting-data) and [how long it's kept](#how-long-data-is-kept)
+- [Shop data](#shop-data): what's here, exports, [deleting](#deleting-data) and [how long it's kept](#how-long-data-is-kept)
 - [What each phone shares](#what-each-phone-shares)
 - [Home Assistant](#home-assistant)
 - [Sign in with a phone](#sign-in-with-a-phone)
@@ -130,7 +130,7 @@ Your passphrase never leaves the browser. The browser turns it into a key; the s
 ## 3. Add your phones
 
 1. On the web page, open **Phones and admins** and choose **Add a phone or tablet**. Type who it's for, like *Sam's phone*. A QR code appears. It works once, for 10 minutes (it still works if the server restarts, and a used or expired one says which).
-2. On a new phone, choose **Join a home server** on Restock's first screen; on one already set up, go to **Settings → Household sync → Join your server**. Scan the code. The phone says *"This phone was added as Sam's phone on The Smiths"*.
+2. On a new phone, choose **Join a home server** on Restock's first screen; on one already set up, go to **Settings → Your data → Household sync → Join your server**. Scan the code. The phone says *"This phone was added as Sam's phone on The Smiths"*.
 3. Choose [what this phone shares](#what-each-phone-shares), then do the same for each phone, with a new code each time.
 
 The code has the server's own key in it, so the phone knows it's talking to your server and nobody else can answer in its place. Each phone gets its own key for the server (the server keeps only its public half) and gets the household's keys sealed to it.
@@ -139,18 +139,18 @@ The code has the server's own key in it, so the phone knows it's talking to your
 
 ### Admin phones (0.18.0)
 
-Each phone is a **user** or an **admin**. Phones start as users. On **Phones and admins** (signed in with the passphrase), **Make admin** turns one into an admin, or tick **Make admin** when you add it. An admin does from Restock on the phone what this page does: in **Settings → Household sync → Restock server → Phones and tablets** it adds phones and tablets (the same one-time code, for a user or an admin), renames them, makes them admins or users, and removes them. It can't remove itself (it uses Leave). The server checks every request, and an admin phone's requests and codes go sealed with the household's key. **Make user** takes it back. Each change is in Activity.
+Each phone is a **user** or an **admin**. Phones start as users. On **Phones and admins** (signed in with the passphrase), **Make admin** turns one into an admin, or tick **Make admin** when you add it. An admin does from Restock on the phone what this page does: in **Settings → Your data → Household sync → Restock server → Phones and tablets** it adds phones and tablets (the same one-time code, for a user or an admin), renames them, makes them admins or users, and removes them. It can't remove itself (it uses Leave). The server checks every request, and an admin phone's requests and codes go sealed with the household's key. **Make user** takes it back. Each change is in Activity.
 
 Since 0.18.1, every change asks **Are you sure?** first (adding a phone, removing one, Make admin and Make user), on the phone and here. The server's only admin phone is warned before it makes itself a user or leaves. An admin phone gets a **notification** when a phone joins, leaves or is removed, or becomes an admin or a user (its Settings → Notifications, on to start with), and **Activity → Admin actions** here shows just what admins did.
 
-**From 0.18.4,** an admin phone has **Server admin** (Settings → Household sync → Restock server), with what's wanted on the go, a page each: **Phones and tablets** (add, remove, make admin or user, rename), **Sign in a computer** (scan the code on the sign-in page), **Passphrase** (change it: the phone proves the current one, and every browser is signed out), **Basic settings** (the household's name, the addresses, Home Assistant on or off) and **Phone backups**. A browser waiting for a yes shows at the top. Everything else is on the web page. **The last admin phone** can't be removed or made a user, from the phone or the web page: make another phone an admin first.
+**From 0.18.4,** an admin phone has **Server admin** (Settings → Your data → Household sync → Restock server), with what's wanted on the go, a page each: **Phones and admins** (add, remove, make admin or user, rename), **Sign in a computer** (scan the code on the sign-in page), **Passphrase** (change it: the phone proves the current one, and every browser is signed out), **Server settings** (the household's name, the addresses, Home Assistant on or off) and **Phone backups**. A browser waiting for a yes shows at the top. Everything else is on the web page. **The last admin phone** can't be removed or made a user, from the phone or the web page: make another phone an admin first.
 
 ## The web page
 
 From 0.18.3 the web page looks after the server, and nothing else: the shopping list, the pantry and the shops are on the phones. It's small (about 1.7 MB), keeps nothing of the household in the browser, and the first time it opens in a browser it deletes the copy the page before kept there. The sidebar has:
 
 - **Phones and admins:** every phone and tablet, Add a phone or tablet (or one that replaces a lost phone), Make admin and Make user, Rename and Remove, each phone's backup ([phone backups](#phone-backups)), and **Activity** (Everything, or just Admin actions).
-- **Data:** see [Data](#data).
+- **Shop data:** see [Shop data](#shop-data).
 - **Server settings**, a page each:
   - **Household:** its name, the time zone (for Activity and the nightly tidy-up), and the oldest Restock that can join.
   - **Addresses:** at home and away from home ([at home and away](#at-home-and-away)), with Test both.
@@ -191,25 +191,25 @@ A phone can't be woken for it (iPhones don't let apps check in the background, a
 **New in 0.18.4.** Each phone and tablet can keep its whole backup on the server: its settings, look, shops, every tab (shared or not), cards and receipts (not their photos). So when a phone is lost or broken, a new one gets everything back.
 
 - **Turn them on once,** with the passphrase: **Phones and admins → Phone backups → Turn on**, or **Server admin → Phone backups** on an admin phone. That makes the household's backup key; its private half is locked with the passphrase.
-- **Then each phone backs up once a day** while Restock is open on it (on unless turned off on that phone, in Settings → Household sync → Restock server → Backup, which also has **Back up now**). Each phone's latest one is kept, as `backups/<device>.bin`.
+- **Then each phone backs up once a day** while Restock is open on it (on unless turned off on that phone, in Settings → Your data → Household sync → Restock server → Backup, which also has **Back up now**). Each phone's latest one is kept, as `backups/<device>.bin`.
 - **The server can't read them:** each is sealed to the backup key, and only the passphrase opens that. Anyone with the passphrase can, so keep it as private as the server.
 - **Putting a lost phone back:** **Add a phone or tablet** and pick it under **Replaces a lost or broken phone**. The new phone joins with that code (as an admin if the lost one was), Restock asks for the server's passphrase, and everything comes back: settings, look, shops, cards and receipts replace the new phone's; items and prices are added to what the household's sync brought; the shopping list is the household's as it is now. The lost phone then comes off the server.
 - **Downloading one:** **Backup…** on a phone, then the passphrase (and a yes on an admin phone). It's saved as a Restock backup file (locked with a password if you give one, where the browser can) that opens in **Import data** on any phone.
 
-## Data
+## Shop data
 
-The **Data** page shows what the household's phones have shared with this server:
+The **Shop data** page (called Data before 1.1.0) shows what the household's phones have shared with this server:
 
 - **Space used,** and each kind with **how many** (48,210 prices, for 412 products) and its **size**: price history, receipts and photos, spending records, the pantry and lists, activity and logs, and deleted files kept for 30 days. **Export** on a row saves that kind as a spreadsheet (.xlsx); **Export everything** saves the full export file (.json), an open, documented format (`restock-export`, see [For developers](#for-developers)). None of them has loyalty or gift card numbers or PINs, receipt text or photos, keys, passwords or the Home Assistant token, but they do have your list, pantry, prices and spending, so keep them private.
 - **Import a file:** add products and prices from a file (the full export file, or CSV files in a zip) on top of what's here. It never replaces or deletes anything and never touches your list or pantry. A preview shows what it will add and skip, then you confirm with your passphrase. Imported prices are marked **imported**. Up to 100 MB, 25,000 products and 500,000 prices a file. The format is in [docs/restock-import.md](docs/restock-import.md). Only import prices you're allowed to use.
 - **Download a backup:** see [Backups](#backups).
-- **Your spending and price charts** are on each phone, in Settings → Your data (the server works them out; the phone shows them).
+- **Your spending and price charts** are on each phone, in Settings → Shop data (the server works them out; the phone shows them).
 
-<p align="center"><img src="docs/screenshots/web-data-0210.png" alt="The Data page: space used, each kind with how many and its size, Export on each, how long data is kept, and Delete data" width="720"></p>
+<p align="center"><img src="docs/screenshots/web-data-0210.png" alt="The Shop data page: space used, each kind with how many and its size, Export on each, how long data is kept, and Delete data" width="720"></p>
 
 ### Deleting data
 
-**Data → Delete some** deletes by kind, or only what's older than a date, from the kinds you tick. You see exactly what goes first, then type **DELETE** and your passphrase (and an admin phone says yes). **Delete everything** takes the server back to new and empty, for everyone: type **DELETE EVERYTHING**. Every phone is unlinked and keeps all its own things; you can add them again.
+**Shop data → Delete some** deletes by kind, or only what's older than a date, from the kinds you tick. You see exactly what goes first, then type **DELETE** and your passphrase (and an admin phone says yes). **Delete everything** takes the server back to new and empty, for everyone: type **DELETE EVERYTHING**. Every phone is unlinked and keeps all its own things; you can add them again.
 
 Nothing here deletes your shopping list, your pantry, the newest price of each product, pinned receipts, or anything on the phones. Phones aren't told to delete anything.
 
@@ -223,7 +223,7 @@ Nothing here deletes your shopping list, your pantry, the newest price of each p
 
 ## What each phone shares
 
-Each phone chooses, in **Your server → What this phone shares**: **Groceries** (pantry, Shopping list and General list, on by default), **Bottle shop** and **Chemist** (off: everyone on the server would see what you buy there), **Receipts** (off) and **Loyalty cards** (on unless you turn them off, from Restock 0.20.0) and **Gift cards** (off, a switch of their own from Restock 0.20.2: with it on they travel as loyalty cards do, in the phone's sealed file, and the server's database keeps only each one's name, "Gift card: …", and expiry date, never its number, PIN or balance). **Settings → Household sync → Resync…** on the phone changes any of them later. What a phone doesn't share never leaves it. The server also checks: it takes from each phone only what that phone says it shares.
+Each phone chooses, in **Your server → What this phone shares**: **Groceries** (pantry, Shopping list and General list, on by default), **Bottle shop** and **Chemist** (off: everyone on the server would see what you buy there), **Receipts** (off) and **Loyalty cards** (on unless you turn them off, from Restock 0.20.0) and **Gift cards** (off, a switch of their own from Restock 0.20.2: with it on they travel as loyalty cards do, in the phone's sealed file, and the server's database keeps only each one's name, "Gift card: …", and expiry date, never its number, PIN or balance). **Settings → Your data → Household sync → Resync…** on the phone changes any of them later. What a phone doesn't share never leaves it. The server also checks: it takes from each phone only what that phone says it shares.
 
 Turning something off stops sending it; what it already shared stays on the server, unless you tick **Also take what this phone shared off the server**, which deletes that phone's own shared things for that tab (other people's stay). Prices and product details found at the shops stay for the household: they're about the shops, not about you.
 
@@ -249,7 +249,7 @@ The token is kept on the server only (in `keys.json`); it's never shown again, n
 
 ## Sign in with a phone
 
-On a computer you don't use often, skip the passphrase: scan the code on the sign-in page with an **admin phone** (Restock → Settings → Household sync → Server admin → **Sign in a computer**). The code lasts 2 minutes and works once, and needs no second step. Such a sign-in ends after 12 hours unused (or sooner, with Sign out after), or straight away if that phone is removed. It can see everything, but changing the server's settings or the passphrase, the recovery key, backups, removing phones and deleting data need the passphrase sign-in. Server settings → Sign-in and security can turn scanning off.
+On a computer you don't use often, skip the passphrase: scan the code on the sign-in page with an **admin phone** (Restock → Settings → Your data → Household sync → Server admin → **Sign in a computer**). The code lasts 2 minutes and works once, and needs no second step. Such a sign-in ends after 12 hours unused (or sooner, with Sign out after), or straight away if that phone is removed. It can see everything, but changing the server's settings or the passphrase, the recovery key, backups, removing phones and deleting data need the passphrase sign-in. Server settings → Sign-in and security can turn scanning off.
 
 Signed in somewhere you shouldn't be? **Sign-in and security** lists every signed-in browser, with **Sign out** on each.
 
@@ -307,7 +307,7 @@ docker start restock-server
 
 A copy like that is **not encrypted**: it can be read like the server itself. Keep it as private as the server's data folder. Your phones have their own copy of what they share anyway.
 
-The Data page's exports (.xlsx and the full export file) are for reading your data and moving it, not for restoring a server. Use the encrypted backup for that.
+The Shop data page's exports (.xlsx and the full export file) are for reading your data and moving it, not for restoring a server. Use the encrypted backup for that.
 
 ### The recovery key
 
@@ -374,13 +374,13 @@ If your phones already share a household over Wi-Fi or a cloud drive folder: on 
 
 **It never talks to the shops.** Once a day it asks GitHub for the newest version number, unless that's turned off.
 
-**Phones can read the statistics.** A phone in the household can read the statistics (spending, top items, price series and storage) for its Settings → Your data, signed as that phone. It can't export, delete or change anything there. A phone can also add the spending it worked out before it joined (`POST /api/v3/data/spend`, up to 5,000 lines a time, signed as that phone), unless Share my spending with the server is off on it. It can only add, never change or delete. **From 0.10.1** both are sealed with the household's server key (the phone asks with `X-Restock-Seal: rsf1`), so they're as private on the network as sync; 0.9.14 and 0.10.0 phones still get them as before until they update.
+**Phones can read the statistics.** A phone in the household can read the statistics (spending, top items, price series and storage) for its Settings → Shop data, signed as that phone. It can't export, delete or change anything there. A phone can also add the spending it worked out before it joined (`POST /api/v3/data/spend`, up to 5,000 lines a time, signed as that phone), unless Share my spending with the server is off on it. It can only add, never change or delete. **From 0.10.1** both are sealed with the household's server key (the phone asks with `X-Restock-Seal: rsf1`), so they're as private on the network as sync; 0.9.14 and 0.10.0 phones still get them as before until they update.
 
 **Anyone with a copy of the data folder can read all of the above.** So:
 
 - keep the data folder private (don't share the volume or dataset, and keep its backups as private as the server);
 - put it on an encrypted disk if you can (an encrypted TrueNAS dataset, LUKS, FileVault, BitLocker);
-- use the [encrypted backup](#backups) for copies that leave the machine, and keep the Data page's exports private too;
+- use the [encrypted backup](#backups) for copies that leave the machine, and keep the Shop data page's exports private too;
 - run the server yourself, from this image, on a machine you trust: it also serves the web page to your browser.
 
 On the network everything stays sealed: phone traffic always, browser traffic too (with the plain-http caveat above). The makers of Restock never see any of it.
