@@ -1496,6 +1496,7 @@ export async function makeServer(cfg) {
 
   return {
     server,
+    handle, // for a host (Plenty Connect) that has its own web server
     flush: () => st.flush(),
     state: S,
     v3: R,

@@ -147,6 +147,7 @@ export async function makeV3(R) {
 
   const iso = (t) => (t ? new Date(t).toISOString() : null);
   const sealedAnswer = (actor, status, obj, req, res, keyv = K.keyv) => {
+    if (actor?.host) return R.send(req, res, status, obj); // inside another server (Plenty Connect)
     if (actor?.type === 'web3') return R.send(req, res, status, web.seal(actor.session.key, obj), SEALED);
     // 0.10.1: a phone that asks (X-Restock-Seal: rsf1) gets its answer sealed with the household's
     // server key, with its request's nonce inside, so nobody else on the network can read (or swap)
@@ -229,6 +230,7 @@ export async function makeV3(R) {
    * one counts towards the sign-in lockout.
    */
   function needConfirm(actor, b, ip, what) {
+    if (actor?.host) return; // the host checked who's asking
     R.checkLock(ip);
     const c = b && typeof b === 'object' && b.confirm && typeof b.confirm === 'object' ? b.confirm : null;
     if (!c) throw new HttpError(403, 'confirm', 'Type your passphrase again to do that.');
@@ -255,6 +257,7 @@ export async function makeV3(R) {
    */
   const APPROVE_OF = { 'sign-in-yes': 'sign-in-yes', 'phone-backup': 'phone-backup', 'backup-key': 'backup-key', 'auto-delete': 'keep-data', 'keep-data': 'keep-data', 'delete-data': 'delete-data', prune: 'delete-data', 'delete-everything': 'delete-everything', 'recovery-key': 'recovery-key', passphrase: 'passphrase', 'user-name': 'user-name', move: 'move', erase: 'erase' };
   function needSure(actor, b, ip, what) {
+    if (actor?.host) return;
     const kind = APPROVE_OF[what];
     if (actor?.type === 'web3' && kind && b && typeof b.approved === 'string') {
       if (R.approvals.take(b.approved, actor.hash, kind)) return;
@@ -602,7 +605,7 @@ export async function makeV3(R) {
 
   // ---------- the API ----------
 
-  async function api(req, res, ip, url) {
+  async function api(req, res, ip, url, host = null) {
     const path = url.pathname;
     const method = req.method;
 
@@ -613,21 +616,22 @@ export async function makeV3(R) {
 
     // Who's asking: a phone's header and a browser's session are checked before the body is read.
     const isFilePut = method === 'PUT' && path.startsWith('/api/v3/files/');
-    const ph = phoneFields(req);
-    const wh = ph ? null : web.header(req);
-    if (isFilePut && !ph && !wh) throw new HttpError(401, 'auth', 'Sign in first.');
+    const ph = host ? null : phoneFields(req);
+    const wh = ph || host ? null : web.header(req);
+    if (isFilePut && !ph && !wh && !host) throw new HttpError(401, 'auth', 'Sign in first.');
     // DELETE /api/v3/phones/<d> carries the passphrase proof (needConfirm); other DELETEs have no body.
     const withBody = method === 'POST' || method === 'PUT' || method === 'PATCH' || (method === 'DELETE' && path.startsWith('/api/v3/phones/'));
     const body = withBody ? await R.readBody(req, isFilePut ? R.maxFile : R.LIMITS.maxJson) : Buffer.alloc(0);
     const ownFile = isFilePut && !!ph && decodeURIComponent(path.slice('/api/v3/files/'.length)).includes(ph.f.d);
-    const actor = ph ? checkPhone(req, ph, body, ownFile) : wh ? web.check(req, wh, body) : null;
-    if (actor?.type === 'web3') actor.sid = wh.f.s;
+    // host: the server this one runs inside (Plenty Connect), asking for an admin it already checked. Never from a request.
+    const actor = host ? { type: 'web3', kind: 'passphrase', by: 'web-' + host.by, hash: 'host', session: {}, host: true } : ph ? checkPhone(req, ph, body, ownFile) : wh ? web.check(req, wh, body) : null;
+    if (wh && actor?.type === 'web3') actor.sid = wh.f.s;
     // 0.18.3: a sign-in waiting for an admin phone's yes can only ask how that's going, or sign out.
     if (actor?.type === 'web3' && actor.session.waiting && !(path === '/api/v3/approve/' + actor.session.waiting || path === '/api/v3/logout')) {
       throw new HttpError(403, 'approve', 'Say yes on an admin phone first.', { approve: R.approvals.view(actor.session.waiting) });
     }
-    const sealedIn = () => String(req.headers['content-type'] || '').startsWith(SEALED);
-    const input = (opts) => (actor?.type === 'phone' && sealedIn() ? phoneSealed(body) : web.body(actor, req, body, opts));
+    const sealedIn = () => !!host || String(req.headers['content-type'] || '').startsWith(SEALED);
+    const input = (opts) => (actor?.host ? R.json(body) : actor?.type === 'phone' && sealedIn() ? phoneSealed(body) : web.body(actor, req, body, opts));
     let m;
 
     // ---------- browsers: sign-in ----------
@@ -1417,7 +1421,22 @@ export async function makeV3(R) {
     }
   }
 
-  return { api, close, invites };
+  return { api, close, invites, makeBackup: async (pass) => {
+    const snap = join(R.TMP, 'household-' + randomBytes(6).toString('hex') + '.db');
+    merger.settle();
+    merger.raw().exec(`VACUUM INTO '${snap.replace(/'/g, "''")}'`);
+    const state = JSON.parse(JSON.stringify(S));
+    state.sessions = {};
+    state.sessions3 = {};
+    const stream = await backupStream([
+      { name: 'state.json', data: Buffer.from(JSON.stringify(state)) },
+      { name: 'keys.json', data: Buffer.from(JSON.stringify(K)) },
+      { name: 'household.db', path: snap },
+      ...R.listFileNames().map((n) => ({ name: 'files/' + n, path: join(R.FILES, ...n.split('/')) })),
+    ], pass);
+    stream.on('close', () => void fs.rm(snap, { force: true }));
+    return stream;
+  } };
 }
 
 export { DAY };
