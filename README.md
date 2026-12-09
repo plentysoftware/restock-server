@@ -2,7 +2,7 @@
 
 Your household's own server for [Restock](https://github.com/plentysoftware/Restock), the local-first price tracker for Australian supermarkets, bottle shops and chemists. Run it at home on a NAS, a home server, an old laptop, a Raspberry Pi or inside Home Assistant. Your phones sync through it at home and away. It runs your shopping list with Home Assistant around the clock and keeps your household's history. Its web page looks after the phones, the data and the server's settings (and **Server admin** on an admin phone does the basics on the go). It can also keep each phone's backup, so a lost phone can be put back.
 
-**Works with Restock 0.20.0 to 1.3.0** on your phones (Android, iPhone and iPad).
+**Works with Restock 0.20.0 to 1.3.1** on your phones (Android, iPhone and iPad).
 
 **Already run Plenty Connect?** From its 0.21.0 it runs this server's own code inside it, so you don't need both: turn on Restock on Plenty Connect's page, and phones pick **Plenty Connect** in Restock's Settings → Sync server, then scan Plenty Connect's own QR code (Restock 1.3.0). This server keeps working, for households that only want Restock.
 
