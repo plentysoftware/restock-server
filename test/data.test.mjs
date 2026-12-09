@@ -27,8 +27,12 @@ async function withPhone() {
   return { t, a, send };
 }
 
-/** Milk (usual p1 at Coles, same p2 at Woolworths): Coles' usual $4, now $3 on special; Woolworths $3.50. */
-function milk() {
+/**
+ * Milk (usual p1 at Coles, same p2 at Woolworths): Coles' usual $4, now $3 on special; Woolworths $3.50.
+ * 1.3.0: `specialAgo`, in days: a tick within 4 hours of finding the special always counts it, whatever the day
+ * of the week (a special from before Wednesday's 4 am check stops counting after it: stale.mjs).
+ */
+function milk(specialAgo = 1) {
   return [
     product('p1', 'coles', 'Milk 2L'),
     product('p2', 'woolworths', 'Milk 2L'),
@@ -36,7 +40,7 @@ function milk() {
     price('p1', 30, 4),
     price('p1', 20, 4),
     price('p1', 10, 4.2),
-    price('p1', 1, 3, { is_special: 1, was_price: 4.2 }),
+    price('p1', specialAgo, 3, { is_special: 1, was_price: 4.2 }),
     price('p2', 2, 3.5),
   ];
 }
@@ -47,7 +51,7 @@ describe('spending from ticked lines', () => {
     const { t, send } = await withPhone();
     const tick = ago(0.5);
     await send([
-      ...milk(),
+      ...milk(0.5 + 1 / 24),
       ent('list_entries', 'l-own', st(), 'x', line('l-own', 'Bread', { checked: 1, checked_at: tick, qty: 2, price: 2.5, chain: 'aldi' })),
       ent('list_entries', 'l-coles', st(), 'x', line('l-coles', 'Milk', { item_id: 'i-milk', chain: 'coles', checked: 1, checked_at: tick, qty: 3 })),
       ent('list_entries', 'l-any', st(), 'x', line('l-any', 'Milk', { item_id: 'i-milk', checked: 1, checked_at: tick + 1 })),
@@ -172,7 +176,7 @@ describe('reads: storage, statistics, top items, price series', () => {
   test('shapes and periods', async () => {
     const { t, send } = await withPhone();
     await send([
-      ...milk(),
+      ...milk(0.2 + 1 / 24),
       ent('list_entries', 'l-now', st(), 'x', line('l-now', 'Milk', { item_id: 'i-milk', chain: 'coles', checked: 1, checked_at: ago(0.2), qty: 2 })),
       ent('list_entries', 'l-own', st(), 'x', line('l-own', 'Bread', { checked: 1, checked_at: ago(0.3), price: 4, chain: 'aldi' })),
       ent('list_entries', 'l-none', st(), 'x', line('l-none', 'Batteries', { checked: 1, checked_at: ago(0.3) })),
